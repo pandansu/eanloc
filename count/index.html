@@ -664,7 +664,8 @@
             let grandTotal = 0;
 
             for (let i = 0; i < maxLen; i++) {
-                const ean = eanLines[i] || '';
+                const rawEan = eanLines[i] || '';
+                const ean = rawEan.startsWith("'") ? rawEan.slice(1).trim() : rawEan;
                 const qtyVal = parseFloat(qtyLines[i]) || 0;
 
                 if (ean !== "") {
@@ -675,7 +676,7 @@
 
             const tsvRows = [];
             for (const [ean, sum] of Object.entries(totals)) {
-                tsvRows.push(`${ean}\t${sum}`);
+                tsvRows.push(`'${ean}\t${sum}`);
             }
 
             // Append Grand Total row at the end
