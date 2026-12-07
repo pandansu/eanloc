@@ -5,448 +5,247 @@
 <title>Create Pick List</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #f5f6f8;
-    margin: 0;
-    padding: 20px;
-    display: flex;
+  body {  
+    font-family: Arial;  
+    background: #f5f6f8;  
+    margin: 0;  
+    padding: 20px;  
+    display: flex;  
     justify-content: center;
   }
-  .card {
-    width: 100%;
-    max-width: 1000px;
-    background: white;
-    padding: 18px;
-    border-radius: 14px;
+  .card {  
+    width: 100%;  
+    max-width: 1000px;  
+    background: white;  
+    padding: 18px;  
+    border-radius: 14px;  
     box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-    box-sizing: border-box;
   }
-  h2 {
+  h2 {  
     text-align: center;
-    margin-top: 4px;
   }
-  .textarea-wrap {
+  .textarea-wrap {  
     position: relative;
   }
-  textarea {
-    width: 100%;
-    height: 160px;
-    font-family: monospace;
-    font-size: 14px;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    box-sizing: border-box;
-    resize: vertical;
-    padding-right: 92px;
+  textarea {  
+    width: 100%;  
+    height: 160px;  
+    font-family: monospace;  
+    font-size: 14px;  
+    padding: 10px;  
+    border: 1px solid #ddd;  
+    border-radius: 8px;  
+    box-sizing: border-box;  
+    resize: vertical;  
+    padding-right: 90px; 
     transition: all 0.2s ease;
   }
-  .textarea-wrap.dragover textarea {
-    border-color: #4a90e2;
+  /* Drag over state */
+  .textarea-wrap.dragover textarea {  
+    border-color: #4a90e2;  
     background: #f0f7ff;
   }
-  /* ACTION BUTTONS INSIDE TEXTAREA */
-  .clear-x,
-  .upload-btn {
-    position: absolute;
-    top: 10px;
-    width: 34px;
-    height: 34px;
-    border: none;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    user-select: none;
+  /* X BUTTON */
+  .clear-x {  
+    position: absolute;  
+    top: 10px;  
+    right: 10px;  
+    width: 34px;  
+    height: 34px;  
+    background: #d6d6d6;  
+    border-radius: 6px;  
+    display: flex;  
+    align-items: center;  
+    justify-content: center;  
+    font-weight: bold;  
+    cursor: pointer;  
+    user-select: none;  
     z-index: 2;
   }
-  .clear-x {
-    right: 10px;
-    background: #d6d6d6;
-    color: #222;
-    font-weight: bold;
-    font-size: 18px;
-    line-height: 1;
+  /* 📄 upload button inside textarea */
+  .upload-btn {  
+    position: absolute;  
+    top: 10px;  
+    right: 50px;  
+    width: 34px;  
+    height: 34px;  
+    background: #4a90e2;  
+    border: none;  
+    border-radius: 6px;  
+    color: white;  
+    cursor: pointer;  
+    font-size: 16px;  
+    z-index: 2;
   }
-  .clear-x:hover {
-    background: #c2c2c2;
-  }
-  .upload-btn {
-    right: 50px;
-    background: #4a90e2;
-    color: white;
-    font-size: 16px;
-  }
-  .upload-btn:hover {
-    background: #357abd;
-  }
-  /* OPTIONS ROW */
-  .options-row {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin: 8px 0;
-  }
-  .option-toggle {
-    font-size: 14px;
-    user-select: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #333;
-    cursor: pointer;
-  }
-  /* MAIN BUTTONS */
-  .btn-row {
-    display: flex;
-    gap: 10px;
+  /* BUTTONS */
+  .btn-row {  
+    display: flex;  
+    gap: 10px;  
     margin-top: 8px;
   }
-  #generateBtn {
-    flex: 1;
-    padding: 10px;
-    border: none;
-    border-radius: 8px;
-    background: #4a90e2;
-    color: white;
-    font-size: 14px;
-    font-weight: bold;
+  #generateBtn {  
+    flex: 1;  
+    padding: 10px;  
+    border: none;  
+    border-radius: 8px;  
+    background: #4a90e2;  
+    color: white;  
+    cursor: pointer;
+  }  
+  #printBtn {  
+    flex: 0.4;  
+    display: none;  
+    padding: 10px;  
+    border: none;  
+    border-radius: 8px;  
+    background: #2ecc71;  
+    color: white;  
     cursor: pointer;
   }
-  #generateBtn:hover {
-    background: #357abd;
-  }
-  #printBtn {
-    flex: 0.4;
-    display: none;
-    padding: 10px;
-    border: none;
-    border-radius: 8px;
-    background: #2ecc71;
-    color: white;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  #printBtn:hover {
-    background: #27ae60;
-  }
-  /* SUMMARY BAR */
-  .summary-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 14px;
-    padding: 10px 12px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    font-size: 13px;
-  }
-  .summary-pills {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: bold;
-    background: #e8f1fb;
-    color: #1f5fa8;
-  }
-  .pill-progress {
-    background: #edf2f7;
-    color: #2d3748;
-  }
-  .pill-progress.all-done {
-    background: #d4f5e2;
-    color: #176e3b;
-  }
-  .pill-warn {
-    background: #fde8e8;
-    color: #b91c1c;
-  }
-  .pill-merged {
-    background: #eef2ff;
-    color: #4338ca;
-    font-weight: normal;
-  }
-  .reset-checks-btn {
-    padding: 5px 10px;
-    border: 1px solid #cbd5e1;
-    background: white;
-    color: #334155;
-    border-radius: 6px;
-    font-size: 12px;
-    cursor: pointer;
-  }
-  .reset-checks-btn:hover {
-    background: #f1f5f9;
-  }
-  /* RESPONSIVE TABLE WRAPPER */
-  .table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    margin-top: 10px;
-    -webkit-overflow-scrolling: touch;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
+  /* TABLE */
+  table {  
+    width: 100%;  
+    border-collapse: collapse;  
+    margin-top: 12px;  
+    font-size: 13px;  
     table-layout: auto;
   }
-  th {
-    background: #4a90e2;
-    color: white;
-    padding: 7px 6px;
+  th {  
+    background: #4a90e2;  
+    color: white;  
+    padding: 6px;  
     text-align: left;
+  }
+  td {  
+    border: 1px solid #ddd;  
+    padding: 5px;  
+    vertical-align: top;  
     white-space: nowrap;
   }
-  td {
-    border: 1px solid #ddd;
-    padding: 6px;
-    vertical-align: middle;
-    white-space: nowrap;
+  td.loc {  
+    white-space: nowrap;  
+    max-width: 300px;  
+    overflow: hidden;  
+    text-overflow: ellipsis;
   }
-  td.pick-col,
-  th.pick-col {
-    width: 28px;
-    text-align: center;
-    padding: 6px 8px;
-  }
-  .pick-chk {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    margin: 0;
-    vertical-align: middle;
-  }
-  tbody tr.item-row {
-    cursor: pointer;
-    transition: background-color 0.12s ease;
-  }
-  tbody tr.item-row:hover {
-    background: #f4f8fd;
-  }
-  td.loc {
-    white-space: normal;
-    min-width: 110px;
-    max-width: 300px;
-    word-break: break-word;
-  }
-  td.name {
-    white-space: normal;
-    min-width: 180px;
+  td.name {  
+    white-space: nowrap;  
     width: 100%;
   }
-  /* QTY HIGHLIGHT */
-  .qty-cell {
-    text-align: center;
-  }
-  .qty-badge {
-    display: inline-block;
-    min-width: 24px;
-    padding: 2px 7px;
-    border-radius: 6px;
-    text-align: center;
-  }
-  .qty-multi {
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #f59e0b;
-    font-weight: bold;
-  }
-  /* NOT FOUND HIGHLIGHT */
-  tr.not-found-row {
-    background: #fff5f5;
-  }
-  tr.not-found-row:hover {
-    background: #fee2e2;
-  }
-  .not-found-badge {
-    display: inline-block;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: #fee2e2;
-    color: #b91c1c;
-    font-weight: bold;
-  }
-  /* PICKED CHECKLIST STATE */
-  tr.item-row.picked {
-    background: #f0fdf4;
-    color: #6b7280;
-  }
-  tr.item-row.picked td.ean-cell,
-  tr.item-row.picked td.loc,
-  tr.item-row.picked td.name {
-    text-decoration: line-through;
-    opacity: 0.65;
-  }
-  tr.item-row.picked .qty-multi {
-    opacity: 0.65;
-  }
-
-  @media (max-width: 600px) {
-    body {
-      padding: 10px;
+  @media print {  
+    body * {    
+      visibility: hidden;  
     }
-    .card {
-      padding: 12px;
+    #result, #result * {    
+      visibility: visible;  
+    }
+    #result {    
+      position: absolute;    
+      top: 0;    
+      left: 0;    
+      width: 100%;  }
+    #result table tr:first-child {    
+      display: none;  
+    }
+    textarea,  .textarea-wrap,  .btn-row {    
+      display: none !important;  
     }
   }
-
-  @media print {
-    body * {
-      visibility: hidden;
-    }
-    #result, #result * {
-      visibility: visible;
-    }
-    #result {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-    }
-    #result table thead {
-      display: none;
-    }
-    .summary-bar,
-    .pick-col,
-    textarea,
-    .textarea-wrap,
-    .options-row,
-    .btn-row {
-      display: none !important;
-    }
-    .table-wrap {
-      overflow: visible;
-      margin-top: 0;
-    }
-    tr.item-row.picked {
-      background: transparent;
-      color: inherit;
-    }
-    tr.item-row.picked td.ean-cell,
-    tr.item-row.picked td.loc,
-    tr.item-row.picked td.name {
-      text-decoration: none;
-      opacity: 1;
-    }
+  .group-row {  
+    display: flex;  
+    justify-content: flex-end;  
+    margin-bottom: 8px;
   }
+  .group-toggle {  
+    font-size: 14px;  
+    user-select: none;  
+    display: flex;  
+    align-items: center;  
+    gap: 6px;  
+    color: #333;
+  }  
 </style>
 </head>
 <body>
 <div class="card">
-  <h2>Create Pick List</h2>
-
-  <div class="textarea-wrap" id="dropZone">
-    <textarea id="input" placeholder="Paste full EAN and quantity from Excel or drag &amp; drop Excel file here"></textarea>
-    <button type="button" class="upload-btn" title="Upload Excel file" aria-label="Upload Excel file" onclick="document.getElementById('excelFile').click()">📄</button>
-    <button type="button" class="clear-x" title="Clear input and pick list" aria-label="Clear input and pick list" onclick="clearAll()">×</button>
-    <input type="file" id="excelFile" accept=".xlsx,.xls" style="display:none">
-  </div>
-
-  <div class="options-row">
-    <label class="option-toggle">
-      <input type="checkbox" id="mergeDupesChk" checked onchange="onOptionsChange()">
-      Merge Duplicates
-    </label>
-    <label class="option-toggle">
-      <input type="checkbox" id="groupByTypeChk" onchange="onOptionsChange()">
-      Group by Type
-    </label>
-  </div>
-
-  <div class="btn-row">
-    <button type="button" id="generateBtn" onclick="generate()">Generate</button>
-    <button type="button" id="printBtn" onclick="window.print()">Print</button>
-  </div>
-
-  <div id="result"></div>
+<h2>Create Pick List</h2>
+<div class="textarea-wrap" id="dropZone">
+  <textarea id="input" placeholder="Paste full EAN and quantity from Excel or drag & drop Excel file here"></textarea>
+  <!-- 📄 UPLOAD BUTTON -->  
+  <button class="upload-btn" onclick="document.getElementById('excelFile').click()">📄</button>
+  <div class="clear-x" onclick="document.getElementById('input').value=''">×</div>
+  <input type="file" id="excelFile" accept=".xlsx,.xls" style="display:none">
+</div>
+<div class="group-row">  
+  <label class="group-toggle">    
+    Group by Type    
+    <input type="checkbox" id="groupByTypeChk" onchange="toggleGrouping()">  
+  </label>
+</div>
+<div class="btn-row">  
+  <button id="generateBtn" onclick="generate()">Generate</button>  
+  <button id="printBtn" onclick="window.print()">Print</button>
+</div>
+<div id="result"></div>
 </div>
 
 <script>
 const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQa-6Tub9Q1Hgn5ecCBkB9HpvAaTy8I0u5L_F0xSMML6FRQVqmijau8XdnWLCHVn8dsXBhrxIxu0eR/pub?gid=0&single=true&output=csv";
-let index = {};
-let nameIndex = {};
-let typeIndex = {};
+let index = {}; 
+let nameIndex = {}; 
+let typeIndex = {}; 
 let ready = false;
 let groupByType = false;
-let mergeDuplicates = true;
-let hasGenerated = false;
-let pickedKeys = new Set();
-let totalRowsCount = 0;
-
-function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 /* CSV PARSER */
-function parseCSVLine(line) {
-  const result = [];
-  let current = '';
+function parseCSVLine(line) {  
+  const result = [];  
+  let current = '';  
   let inQuotes = false;
-  for (let c of line) {
-    if (c === '"') inQuotes = !inQuotes;
-    else if (c === ',' && !inQuotes) {
-      result.push(current);
-      current = '';
-    } else {
-      current += c;
-    }
-  }
-  result.push(current);
+  for (let c of line) {    
+    if (c === '"') inQuotes = !inQuotes;    
+    else if (c === ',' && !inQuotes) {      
+      result.push(current);      
+      current = '';    
+    } else {      
+      current += c;    
+    }  }  
+  result.push(current);  
   return result;
 }
 
-function cleanName(name) {
-  return (name || "")
-    .replace(/Uniform color/gi, "")
-    .replace(/\s{2,}/g, " ")
+function cleanName(name) {  
+  return (name || "")    
+    .replace(/Uniform color/gi, "")    
+    .replace(/\s{2,}/g, " ")    
     .trim();
 }
 
 fetch(csvUrl).then(r => r.text()).then(text => {
   const lines = text.split(/\r?\n/);
   for (let i = 1; i < lines.length; i++) {
-    const cols = parseCSVLine(lines[i]);
+    const cols = parseCSVLine(lines[i]);    
     if (!cols || cols.length < 6) continue;
 
-    const sku = (cols[0] || '').trim();
-    const loc = (cols[1] || '').trim();
-    const type = (cols[2] || '').trim();
-    const ean = (cols[4] || '').trim();
+    const sku = (cols[0] || '').trim();  
+    const loc = (cols[1] || '').trim();  
+    const type = (cols[2] || '').trim();  
+    const ean = (cols[4] || '').trim();  
     const name = cleanName(cols[5]);
 
-    if (sku && loc) {
-      if (!index[sku]) index[sku] = [];
+    if (sku && loc) {  
+      if (!index[sku]) index[sku] = [];  
       index[sku].push(loc);
     }
-    if (sku && type) {
+    if (sku && type) {  
       typeIndex[sku] = type;
     }
-    if (ean && name) {
-      nameIndex[ean] = name;
-    }
+    if (ean && name) {      
+      nameIndex[ean] = name;    
+    }  
   }
-  ready = true;
+  ready = true;  
+  document.getElementById("result").innerHTML = "<b></b>";
 });
 
 /* SHARED EXCEL FILE PROCESSOR */
@@ -455,23 +254,23 @@ function processExcelFile(file) {
   const reader = new FileReader();
   reader.onload = function(evt) {
     try {
-      const data = new Uint8Array(evt.target.result);
+      const data = new Uint8Array(evt.target.result);    
       const workbook = XLSX.read(data, { type: "array" });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];    
       const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
       const output = [];
-
+      
       for (let i = 1; i < rows.length; i++) {
         const row = rows[i];
         if (!row) continue;
-        const ean = String(row[1] || "").trim();
-        const itemQty = String(row[2] || "").trim();
-        if (ean && itemQty) {
-          output.push(`${ean}\t${itemQty}`);
-        }
+        const ean = String(row[1] || "").trim(); // Column B      
+        const itemQty = String(row[2] || "").trim(); // Column C (renamed to avoid scope collision)
+        if (ean && itemQty) {        
+          output.push(`${ean}\t${itemQty}`);      
+        }    
       }
-      document.getElementById("input").value = output.join("\n");
-    } catch (err) {
+      document.getElementById("input").value = output.join("\n");  
+    } catch(err) {
       console.error(err);
       alert("Error reading file. Please ensure it's a valid Excel file.");
     }
@@ -482,7 +281,6 @@ function processExcelFile(file) {
 /* FILE INPUT CHANGE */
 document.getElementById("excelFile").addEventListener("change", function(e) {
   processExcelFile(e.target.files[0]);
-  e.target.value = "";
 });
 
 /* DRAG AND DROP HANDLERS */
@@ -514,157 +312,54 @@ dropZone.addEventListener('drop', (e) => {
   }
 }, false);
 
-function clearAll() {
-  document.getElementById("input").value = "";
-  document.getElementById("excelFile").value = "";
-  document.getElementById("result").innerHTML = "";
-  document.getElementById("printBtn").style.display = "none";
-  pickedKeys.clear();
-  hasGenerated = false;
-  totalRowsCount = 0;
-}
-
-function onOptionsChange() {
+function toggleGrouping() {  
   groupByType = document.getElementById("groupByTypeChk").checked;
-  mergeDuplicates = document.getElementById("mergeDupesChk").checked;
-  if (hasGenerated) {
+  if (document.querySelector("#result table") && document.getElementById("input").value.trim()) {
     generate();
   }
-}
-
-function lookupProduct(ean) {
-  const last4 = ean.slice(-4);
-  let allLocations = [];
-  let type = "";
-
-  for (const key in index) {
-    if (key.endsWith(last4)) {
-      allLocations = allLocations.concat(index[key]);
-      if (!type && typeIndex[key]) {
-        type = typeIndex[key];
-      }
-    }
-  }
-
-  const isNotFound = allLocations.length === 0;
-  const loc = isNotFound
-    ? "* NOT FOUND *"
-    : [...new Set(allLocations)].sort((a, b) => a.localeCompare(b)).join(", ");
-  const productName = nameIndex[ean] || "—";
-
-  return { loc, isNotFound, productName, type };
-}
-
-function onRowClick(e, tr) {
-  const key = tr.dataset.key;
-  const chk = tr.querySelector(".pick-chk");
-  if (!chk) return;
-  if (e.target !== chk) {
-    chk.checked = !chk.checked;
-  }
-  if (chk.checked) {
-    pickedKeys.add(key);
-    tr.classList.add("picked");
-  } else {
-    pickedKeys.delete(key);
-    tr.classList.remove("picked");
-  }
-  updatePickedCounter();
-}
-
-function resetChecks() {
-  pickedKeys.clear();
-  document.querySelectorAll("#result tr.item-row").forEach(tr => {
-    tr.classList.remove("picked");
-    const chk = tr.querySelector(".pick-chk");
-    if (chk) chk.checked = false;
-  });
-  updatePickedCounter();
-}
-
-function updatePickedCounter() {
-  const badge = document.getElementById("pickedCounter");
-  if (!badge) return;
-  const count = pickedKeys.size;
-  badge.textContent = `Picked: ${count} / ${totalRowsCount}`;
-  badge.classList.toggle("all-done", totalRowsCount > 0 && count === totalRowsCount);
 }
 
 /* GENERATE */
 function generate() {
   if (!ready) return;
-
-  groupByType = document.getElementById("groupByTypeChk").checked;
-  mergeDuplicates = document.getElementById("mergeDupesChk").checked;
-
-  const inputText = document.getElementById("input").value.trim();
-  if (!inputText) {
-    document.getElementById("result").innerHTML = "";
-    document.getElementById("printBtn").style.display = "none";
-    hasGenerated = false;
-    totalRowsCount = 0;
-    return;
-  }
-
-  const lines = inputText.split(/\r?\n/);
-  let rows = [];
+  const inputText = document.getElementById("input").value;
+  const lines = inputText.trim().split(/\n/);  
+  let rows = [];  
   let totalQty = 0;
-  let mergedCount = 0;
+  
+  for (const line of lines) {
+    const cols = line.trim().split(/\s+/);    
+    if (cols.length < 2) continue;
+    const ean = cols[0].trim();    
+    const qty = cols[1].trim();    
+    totalQty += parseInt(qty, 10) || 0;
+    const last4 = ean.slice(-4);
+    
+    let allLocations = [];
+    let type = "";
 
-  if (mergeDuplicates) {
-    const mergedMap = new Map();
-    for (const line of lines) {
-      const cols = line.trim().split(/\s+/);
-      if (cols.length < 2) continue;
-      const ean = cols[0].trim();
-      const qtyNum = parseInt(cols[1].trim(), 10) || 0;
-      totalQty += qtyNum;
-
-      if (mergedMap.has(ean)) {
-        mergedMap.get(ean).qtyNum += qtyNum;
-        mergedCount++;
-      } else {
-        const info = lookupProduct(ean);
-        mergedMap.set(ean, {
-          rowKey: ean,
-          ean,
-          qtyNum,
-          ...info
-        });
+    for (const key in index) {
+      if (key.endsWith(last4)) {
+        allLocations = allLocations.concat(index[key]);
+        if (!type && typeIndex[key]) {      
+          type = typeIndex[key];    
+        }
       }
     }
-    rows = Array.from(mergedMap.values());
-  } else {
-    let idx = 0;
-    for (const line of lines) {
-      const cols = line.trim().split(/\s+/);
-      if (cols.length < 2) continue;
-      const ean = cols[0].trim();
-      const qtyNum = parseInt(cols[1].trim(), 10) || 0;
-      totalQty += qtyNum;
-      const info = lookupProduct(ean);
-      rows.push({
-        rowKey: `${ean}::${idx++}`,
-        ean,
-        qtyNum,
-        ...info
-      });
-    }
-  }
-
-  if (rows.length === 0) {
-    document.getElementById("result").innerHTML = "";
-    document.getElementById("printBtn").style.display = "none";
-    hasGenerated = false;
-    totalRowsCount = 0;
-    return;
+    
+    const loc = allLocations.length      
+      ? [...new Set(allLocations)].sort((a,b)=>a.localeCompare(b)).join(", ")      
+      : "* NOT FOUND *";
+      
+    const productName = nameIndex[ean] || "—";
+    rows.push({ ean, qty, loc, productName, type });  
   }
 
   if (groupByType) {
     rows.sort((a, b) => {
-      const typeA = (a.type || "").trim();
+      const typeA = (a.type || "").trim();    
       const typeB = (b.type || "").trim();
-      if (!typeA && typeB) return 1;
+      if (!typeA && typeB) return 1;    
       if (typeA && !typeB) return -1;
       const typeCompare = typeA.localeCompare(typeB);
       if (typeCompare !== 0) return typeCompare;
@@ -672,79 +367,39 @@ function generate() {
     });
   } else {
     rows.sort((a, b) => a.loc.localeCompare(b.loc));
-  }
+  }  
 
-  // Keep only checkmarks that still exist in the current list
-  const validKeys = new Set(rows.map(r => r.rowKey));
-  pickedKeys = new Set([...pickedKeys].filter(k => validKeys.has(k)));
-  totalRowsCount = rows.length;
+  let html = `  
+    <table>    
+      <tr>      
+        <th>EAN</th>      
+        <th>Qty</th>      
+        <th>Location</th>      
+        <th>        
+          <div style="display:flex; justify-content:space-between;">          
+            <span>Product Name</span>          
+            <span>Total ${totalQty} items</span>        
+          </div>      
+        </th>    
+      </tr>  `;
 
-  const notFoundCount = rows.filter(r => r.isNotFound).length;
-  const typeIcons = { C: "📸 ", D: "✈️ ", M: "🎤 " };
-
-  const allDoneClass = totalRowsCount > 0 && pickedKeys.size === totalRowsCount ? " all-done" : "";
-  let html = `
-    <div class="summary-bar">
-      <div class="summary-pills">
-        <span class="pill">${rows.length} ${rows.length === 1 ? "Line" : "Lines"} · ${totalQty} Items</span>
-        <span id="pickedCounter" class="pill pill-progress${allDoneClass}">Picked: ${pickedKeys.size} / ${totalRowsCount}</span>
-        ${notFoundCount > 0 ? `<span class="pill pill-warn">⚠ ${notFoundCount} Not Found</span>` : ""}
-        ${mergedCount > 0 ? `<span class="pill pill-merged">Merged ${mergedCount} duplicate ${mergedCount === 1 ? "line" : "lines"}</span>` : ""}
-      </div>
-      <button type="button" class="reset-checks-btn" onclick="resetChecks()">Reset Checks</button>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th class="pick-col" title="Picked">✓</th>
-            <th>EAN</th>
-            <th>Qty</th>
-            <th>Location</th>
-            <th>
-              <div style="display:flex; justify-content:space-between; gap:12px;">
-                <span>Product Name</span>
-                <span>Total ${totalQty} items</span>
-              </div>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-  `;
-
+  const typeIcons = {  C: "📸 ",  D: "✈️ ",  M: "🎤 "};
   for (const r of rows) {
-    const typeKey = (r.type || "").trim().toUpperCase();
-    const icon = groupByType ? (typeIcons[typeKey] || "") : "";
-    const isPicked = pickedKeys.has(r.rowKey);
-    const rowClasses = [
-      "item-row",
-      r.isNotFound ? "not-found-row" : "",
-      isPicked ? "picked" : ""
-    ].filter(Boolean).join(" ");
-
-    const qtyClass = r.qtyNum > 1 ? "qty-badge qty-multi" : "qty-badge";
-    const locContent = r.isNotFound
-      ? `<span class="not-found-badge">${escapeHtml(r.loc)}</span>`
-      : `${icon}${escapeHtml(r.loc)}`;
-
-    html += `
-      <tr class="${rowClasses}" data-key="${escapeHtml(r.rowKey)}" onclick="onRowClick(event, this)">
-        <td class="pick-col">
-          <input type="checkbox" class="pick-chk" ${isPicked ? "checked" : ""} aria-label="Mark ${escapeHtml(r.ean)} as picked">
-        </td>
-        <td class="ean-cell">${escapeHtml(r.ean)}</td>
-        <td class="qty-cell"><span class="${qtyClass}">${r.qtyNum}</span></td>
-        <td class="loc">${locContent}</td>
-        <td class="name">${escapeHtml(r.productName)}</td>
-      </tr>
-    `;
-  }
-
-  html += "</tbody></table></div>";
-
-  document.getElementById("result").innerHTML = html;
+    const icon = groupByType    
+      ? (typeIcons[(r.type || "").trim().toUpperCase()] || "")    
+      : "";
+    html += `    
+      <tr>      
+        <td>${r.ean}</td>      
+        <td>${r.qty}</td>      
+        <td class="loc">${icon}${r.loc}</td>      
+        <td class="name">${r.productName}</td>    
+      </tr>  `;
+  }  
+  html += "</table>";
+  
+  document.getElementById("result").innerHTML = html;  
   document.getElementById("printBtn").style.display = "block";
-  hasGenerated = true;
 }
 </script>
 </body>
