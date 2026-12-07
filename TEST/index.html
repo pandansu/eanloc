@@ -2,321 +2,437 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Check Pick Quantities</title>
-
+<title>Create Pick List</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
-
 <style>
-body {
-  font-family: Arial;
-  background: #f5f6f8;
-  margin: 0;
-  padding: 20px;
-  display: flex;
-  justify-content: center;
-}
-
-.card {
-  width: 100%;
-  max-width: 1000px;
-  background: white;
-  padding: 18px;
-  border-radius: 14px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-}
-
-h2 {
-  text-align: center;
-}
-
-.textarea-row {
-  display: flex;
-  gap: 12px;
-}
-
-.textarea-wrap {
-  position: relative;
-  flex: 1;
-}
-
-.serial-container {
-  position: relative;
-}
-
-label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: bold;
-}
-
-textarea {
-  width: 100%;
-  height: 160px;
-  font-family: monospace;
-  font-size: 14px;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-sizing: border-box;
-  resize: vertical;
-}
-
-#serials,
-#input {
-  padding-right: 90px;
-}
-
-.clear-x {
-  position: absolute;
-  top: 34px;
-  right: 10px;
-  width: 34px;
-  height: 34px;
-  background: #d6d6d6;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  cursor: pointer;
-  z-index: 3;
-}
-
-.upload-inside-btn {
-  position: absolute;
-  top: 10px;
-  right: 50px;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: #4a90e2;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-  z-index: 2;
-}
-
-.btn-row {
-  display: flex;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-button {
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-#generateBtn {
-  flex: 1;
-  background: #4a90e2;
-  color: white;
-}
-
-#checkBtn {
-  flex: 1;
-  background: #ff9800;
-  color: white;
-}
-
-.top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-  gap: 10px;
-}
-
-.upload-box {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.hide-box {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  white-space: nowrap;
-  margin-left: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 12px;
-  font-size: 13px;
-  table-layout: fixed;
-}
-
-th, td {
-  border: 1px solid #ddd;
-  padding: 6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-th {
-  background: #4a90e2;
-  color: white;
-  text-align: left;
-}
-
-th:first-child,
-td:first-child {
-  width: 140px;
-}
-
-th:nth-child(2),
-td:nth-child(2),
-th:nth-child(3),
-td:nth-child(3) {
-  width: 120px;
-  text-align: center;
-}
-
-th:nth-child(4),
-td:nth-child(4) {
-  width: auto;
-  min-width: 200px;
-}
-
-.ok { background: #e8f7e8; }
-.warn { background: #fff4e5; }
-.bad { background: #ffe6e6; }
-
-.errorItem {
-  font-size: 13px;
-  padding: 3px 0;
-  border-bottom: 1px solid #eee;
-}
-
-@media (max-width: 700px) {
-  .textarea-row {
-    flex-direction: column;
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f6f8;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
   }
-}
+  .card {
+    width: 100%;
+    max-width: 1000px;
+    background: white;
+    padding: 18px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    box-sizing: border-box;
+  }
+  h2 {
+    text-align: center;
+    margin-top: 4px;
+  }
+  .textarea-wrap {
+    position: relative;
+  }
+  textarea {
+    width: 100%;
+    height: 160px;
+    font-family: monospace;
+    font-size: 14px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+    resize: vertical;
+    padding-right: 92px;
+    transition: all 0.2s ease;
+  }
+  .textarea-wrap.dragover textarea {
+    border-color: #4a90e2;
+    background: #f0f7ff;
+  }
+  /* ACTION BUTTONS INSIDE TEXTAREA */
+  .clear-x,
+  .upload-btn {
+    position: absolute;
+    top: 10px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    z-index: 2;
+  }
+  .clear-x {
+    right: 10px;
+    background: #d6d6d6;
+    color: #222;
+    font-weight: bold;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .clear-x:hover {
+    background: #c2c2c2;
+  }
+  .upload-btn {
+    right: 50px;
+    background: #4a90e2;
+    color: white;
+    font-size: 16px;
+  }
+  .upload-btn:hover {
+    background: #357abd;
+  }
+  /* OPTIONS ROW */
+  .options-row {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 8px 0;
+  }
+  .option-toggle {
+    font-size: 14px;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #333;
+    cursor: pointer;
+  }
+  /* MAIN BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  #generateBtn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #4a90e2;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #generateBtn:hover {
+    background: #357abd;
+  }
+  #printBtn {
+    flex: 0.4;
+    display: none;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #2ecc71;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #printBtn:hover {
+    background: #27ae60;
+  }
+  /* SUMMARY BAR */
+  .summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .summary-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: bold;
+    background: #e8f1fb;
+    color: #1f5fa8;
+  }
+  .pill-progress {
+    background: #edf2f7;
+    color: #2d3748;
+  }
+  .pill-progress.all-done {
+    background: #d4f5e2;
+    color: #176e3b;
+  }
+  .pill-warn {
+    background: #fde8e8;
+    color: #b91c1c;
+  }
+  .pill-merged {
+    background: #eef2ff;
+    color: #4338ca;
+    font-weight: normal;
+  }
+  .reset-checks-btn {
+    padding: 5px 10px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: #334155;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .reset-checks-btn:hover {
+    background: #f1f5f9;
+  }
+  /* RESPONSIVE TABLE WRAPPER */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: auto;
+  }
+  th {
+    background: #4a90e2;
+    color: white;
+    padding: 7px 6px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  td {
+    border: 1px solid #ddd;
+    padding: 6px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  td.pick-col,
+  th.pick-col {
+    width: 28px;
+    text-align: center;
+    padding: 6px 8px;
+  }
+  .pick-chk {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    margin: 0;
+    vertical-align: middle;
+  }
+  tbody tr.item-row {
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+  tbody tr.item-row:hover {
+    background: #f4f8fd;
+  }
+  td.loc {
+    white-space: normal;
+    min-width: 110px;
+    max-width: 300px;
+    word-break: break-word;
+  }
+  td.name {
+    white-space: normal;
+    min-width: 180px;
+    width: 100%;
+  }
+  /* QTY HIGHLIGHT */
+  .qty-cell {
+    text-align: center;
+  }
+  .qty-badge {
+    display: inline-block;
+    min-width: 24px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .qty-multi {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    font-weight: bold;
+  }
+  /* NOT FOUND HIGHLIGHT */
+  tr.not-found-row {
+    background: #fff5f5;
+  }
+  tr.not-found-row:hover {
+    background: #fee2e2;
+  }
+  .not-found-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-weight: bold;
+  }
+  /* GROUP SECTION HEADER */
+  tr.group-header-row td {
+    background: #e9f2fc;
+    color: #1e3a5f;
+    font-weight: bold;
+    padding: 7px 10px;
+    border-top: 2px solid #93c5fd;
+  }
+  .group-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .group-subtotal {
+    font-size: 12px;
+    font-weight: normal;
+    color: #334e68;
+  }
+  /* PICKED CHECKLIST STATE */
+  tr.item-row.picked {
+    background: #f0fdf4;
+    color: #6b7280;
+  }
+  tr.item-row.picked td.ean-cell,
+  tr.item-row.picked td.loc,
+  tr.item-row.picked td.name {
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+  tr.item-row.picked .qty-multi {
+    opacity: 0.65;
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding: 10px;
+    }
+    .card {
+      padding: 12px;
+    }
+  }
+
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+    #result, #result * {
+      visibility: visible;
+    }
+    #result {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+    }
+    #result table thead {
+      display: none;
+    }
+    .summary-bar,
+    .pick-col,
+    textarea,
+    .textarea-wrap,
+    .options-row,
+    .btn-row {
+      display: none !important;
+    }
+    .table-wrap {
+      overflow: visible;
+      margin-top: 0;
+    }
+    tr.item-row.picked {
+      background: transparent;
+      color: inherit;
+    }
+    tr.item-row.picked td.ean-cell,
+    tr.item-row.picked td.loc,
+    tr.item-row.picked td.name {
+      text-decoration: none;
+      opacity: 1;
+    }
+  }
 </style>
 </head>
-
 <body>
-
 <div class="card">
+  <h2>Create Pick List</h2>
 
-<h2>Check Pick Quantities</h2>
-
-<div class="textarea-row">
-
-  <!-- REQUIRED ITEMS (NEW BUTTON ADDED) -->
-  <div class="textarea-wrap">
-
-    <label>Required Items</label>
-
-    <div class="serial-container">
-
-      <textarea id="input" Placeholder="6937224133099 3
-6941565981059 2
-6937224... "></textarea>
-
-      <button
-        type="button"
-        class="upload-inside-btn"
-        onclick="document.getElementById('requiredImportFile').click()">
-        📄
-      </button>
-
-      <input
-        type="file"
-        id="requiredImportFile"
-        accept=".xlsx,.xls"
-        style="display:none">
-
-    </div>
-
-    <div class="clear-x" onclick="input.value=''">×</div>
-
+  <div class="textarea-wrap" id="dropZone">
+    <textarea id="input" placeholder="Paste full EAN and quantity from Excel or drag &amp; drop Excel file here"></textarea>
+    <button type="button" class="upload-btn" title="Upload Excel file" aria-label="Upload Excel file" onclick="document.getElementById('excelFile').click()">📄</button>
+    <button type="button" class="clear-x" title="Clear input and pick list" aria-label="Clear input and pick list" onclick="clearAll()">×</button>
+    <input type="file" id="excelFile" accept=".xlsx,.xls" style="display:none">
   </div>
 
-  <!-- SERIAL NUMBERS -->
-  <div class="textarea-wrap">
-
-    <label>Scanned Serial Numbers</label>
-
-    <div class="serial-container">
-
-      <textarea id="serials" Placeholder="ANGZNBF002018N
-82JVNBJ00E023S
-ANGZP4F00..."></textarea>
-
-      <button
-        type="button"
-        class="upload-inside-btn"
-        onclick="document.getElementById('serialImportFile').click()">
-        📁
-      </button>
-
-      <input
-        type="file"
-        id="serialImportFile"
-        accept=".xlsx,.xls"
-        style="display:none">
-
-    </div>
-
-    <div class="clear-x" onclick="serials.value=''">×</div>
-
+  <div class="options-row">
+    <label class="option-toggle">
+      <input type="checkbox" id="mergeDupesChk" checked onchange="onOptionsChange()">
+      Merge Duplicates
+    </label>
+    <label class="option-toggle">
+      <input type="checkbox" id="groupByTypeChk" onchange="onOptionsChange()">
+      Group by Type
+    </label>
   </div>
 
-</div>
-
-<div class="top-row">
-
-  <div class="upload-box">
-    <label><b>Upload Excel (Inventory serial numbers)</b></label>
-    <input type="file" id="excelFile" accept=".xlsx,.xls">
+  <div class="btn-row">
+    <button type="button" id="generateBtn" onclick="generate()">Generate</button>
+    <button type="button" id="printBtn" onclick="window.print()">Print</button>
   </div>
 
-  <label class="hide-box">
-    <input type="checkbox" id="hideDone" onchange="renderTable()">
-    Hide Done
-  </label>
-
+  <div id="result"></div>
 </div>
 
-<div class="btn-row">
-  <button id="generateBtn" onclick="generate()">Generate Required Items List</button>
-  <button id="checkBtn" onclick="checkSerials()">Check Items</button>
-</div>
-
-<div id="result"></div>
-<div id="errors"></div>
-
-</div>
 <script>
-
-const csvUrl =
-"https://docs.google.com/spreadsheets/d/e/2PACX-1vQQa-6Tub9Q1Hgn5ecCBkB9HpvAaTy8I0u5L_F0xSMML6FRQVqmijau8XdnWLCHVn8dsXBhrxIxu0eR/pub?gid=0&single=true&output=csv";
-
+const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQa-6Tub9Q1Hgn5ecCBkB9HpvAaTy8I0u5L_F0xSMML6FRQVqmijau8XdnWLCHVn8dsXBhrxIxu0eR/pub?gid=0&single=true&output=csv";
+let index = {};
 let nameIndex = {};
-let serialIndex = {};
-let requiredRows = [];
-let wrongItemRows = [];
+let typeIndex = {};
+let ready = false;
+let groupByType = false;
+let mergeDuplicates = true;
+let hasGenerated = false;
+let pickedKeys = new Set();
+let totalRowsCount = 0;
 
-const saved = localStorage.getItem("serialIndex");
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
-if (saved) {
-  try {
-    serialIndex = JSON.parse(saved);
-  } catch (e) {
-    serialIndex = {};
+/* CSV PARSER */
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let c of line) {
+    if (c === '"') inQuotes = !inQuotes;
+    else if (c === ',' && !inQuotes) {
+      result.push(current);
+      current = '';
+    } else {
+      current += c;
+    }
   }
+  result.push(current);
+  return result;
 }
 
 function cleanName(name) {
@@ -326,335 +442,361 @@ function cleanName(name) {
     .trim();
 }
 
-/* CSV */
+fetch(csvUrl).then(r => r.text()).then(text => {
+  const lines = text.split(/\r?\n/);
+  for (let i = 1; i < lines.length; i++) {
+    const cols = parseCSVLine(lines[i]);
+    if (!cols || cols.length < 6) continue;
 
+    const sku = (cols[0] || '').trim();
+    const loc = (cols[1] || '').trim();
+    const type = (cols[2] || '').trim();
+    const ean = (cols[4] || '').trim();
+    const name = cleanName(cols[5]);
 
-fetch(csvUrl)
-.then(r => r.text())
-.then(text => {
-
-  const workbook = XLSX.read(text, { type: "string" });
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-
-  for (let i = 1; i < rows.length; i++) {
-
-    const ean = String(rows[i][4] || "").trim();   // Col E
-    const name = cleanName(String(rows[i][5] || "")); // Col F
-
+    if (sku && loc) {
+      if (!index[sku]) index[sku] = [];
+      index[sku].push(loc);
+    }
+    if (sku && type) {
+      typeIndex[sku] = type;
+    }
     if (ean && name) {
       nameIndex[ean] = name;
     }
   }
-
-  document.getElementById("generateBtn").disabled = false;
+  ready = true;
 });
 
-  
-
-/* EXCEL PRODUCT FILE */
-
-document.getElementById("excelFile")
-  .addEventListener("change", loadExcel);
-
-function loadExcel(e) {
-
-  const file = e.target.files[0];
+/* SHARED EXCEL FILE PROCESSOR */
+function processExcelFile(file) {
   if (!file) return;
-
   const reader = new FileReader();
-
   reader.onload = function(evt) {
+    try {
+      const data = new Uint8Array(evt.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+      const output = [];
 
-    const data = new Uint8Array(evt.target.result);
-    const workbook = XLSX.read(data, { type: "array" });
-
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-
-    serialIndex = {};
-
-    for (let i = 1; i < rows.length; i++) {
-
-      const serial = String(rows[i][0] || "").trim();
-      const product = cleanName(
-        String(rows[i][7] || "").trim()
-      );
-
-      if (serial) {
-        serialIndex[serial] = product;
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row) continue;
+        const ean = String(row[1] || "").trim();
+        const itemQty = String(row[2] || "").trim();
+        if (ean && itemQty) {
+          output.push(`${ean}\t${itemQty}`);
+        }
       }
+      document.getElementById("input").value = output.join("\n");
+    } catch (err) {
+      console.error(err);
+      alert("Error reading file. Please ensure it's a valid Excel file.");
     }
-
-    localStorage.setItem(
-      "serialIndex",
-      JSON.stringify(serialIndex)
-    );
   };
-
   reader.readAsArrayBuffer(file);
 }
 
-/* SERIAL IMPORT */
+/* FILE INPUT CHANGE */
+document.getElementById("excelFile").addEventListener("change", function(e) {
+  processExcelFile(e.target.files[0]);
+  e.target.value = "";
+});
 
-document
-  .getElementById("serialImportFile")
-  .addEventListener("change", importSerialsToTextarea);
+/* DRAG AND DROP HANDLERS */
+const dropZone = document.getElementById("dropZone");
 
-function importSerialsToTextarea(e) {
+['dragenter', 'dragover'].forEach(eventName => {
+  dropZone.addEventListener(eventName, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.add('dragover');
+  }, false);
+});
 
-  const file = e.target.files[0];
-  if (!file) return;
+['dragleave', 'drop'].forEach(eventName => {
+  dropZone.addEventListener(eventName, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.remove('dragover');
+  }, false);
+});
 
-  const reader = new FileReader();
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  dropZone.classList.remove('dragover');
+  const files = e.dataTransfer.files;
+  if (files && files.length > 0) {
+    processExcelFile(files[0]);
+  }
+}, false);
 
-  reader.onload = function(evt) {
-
-    const data = new Uint8Array(evt.target.result);
-    const workbook = XLSX.read(data, { type: "array" });
-
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-
-    const serialList = [];
-
-    for (let i = 1; i < rows.length; i++) {
-
-      const serial = String(rows[i][0] || "").trim();
-
-      if (serial) {
-        serialList.push(serial);
-      }
-    }
-
-    document.getElementById("serials").value =
-      serialList.join("\n");
-  };
-
-  reader.readAsArrayBuffer(file);
+function clearAll() {
+  document.getElementById("input").value = "";
+  document.getElementById("excelFile").value = "";
+  document.getElementById("result").innerHTML = "";
+  document.getElementById("printBtn").style.display = "none";
+  pickedKeys.clear();
+  hasGenerated = false;
+  totalRowsCount = 0;
 }
-/* REQUIRED ITEMS IMPORT (NEW) */
 
-document
-  .getElementById("requiredImportFile")
-  .addEventListener("change", importRequiredItems);
+function onOptionsChange() {
+  groupByType = document.getElementById("groupByTypeChk").checked;
+  mergeDuplicates = document.getElementById("mergeDupesChk").checked;
+  if (hasGenerated) {
+    generate();
+  }
+}
 
-function importRequiredItems(e) {
+function lookupProduct(ean) {
+  const last4 = ean.slice(-4);
+  let allLocations = [];
+  let type = "";
 
-  const file = e.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-
-  reader.onload = function(evt) {
-
-    const data = new Uint8Array(evt.target.result);
-    const workbook = XLSX.read(data, { type: "array" });
-
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-
-    const output = [];
-
-    // B2 = EAN, C2 = Qty
-    for (let i = 1; i < rows.length; i++) {
-
-      const ean = String(rows[i][1] || "").trim();
-      const qty = String(rows[i][2] || "").trim();
-
-      if (ean && qty) {
-        output.push(`${ean} ${qty}`);
+  for (const key in index) {
+    if (key.endsWith(last4)) {
+      allLocations = allLocations.concat(index[key]);
+      if (!type && typeIndex[key]) {
+        type = typeIndex[key];
       }
     }
+  }
 
-    document.getElementById("input").value =
-      output.join("\n");
-  };
+  const isNotFound = allLocations.length === 0;
+  const loc = isNotFound
+    ? "* NOT FOUND *"
+    : [...new Set(allLocations)].sort((a, b) => a.localeCompare(b)).join(", ");
+  const productName = nameIndex[ean] || "—";
 
-  reader.readAsArrayBuffer(file);
+  return { loc, isNotFound, productName, type };
+}
+
+function onRowClick(e, tr) {
+  const key = tr.dataset.key;
+  const chk = tr.querySelector(".pick-chk");
+  if (!chk) return;
+  if (e.target !== chk) {
+    chk.checked = !chk.checked;
+  }
+  if (chk.checked) {
+    pickedKeys.add(key);
+    tr.classList.add("picked");
+  } else {
+    pickedKeys.delete(key);
+    tr.classList.remove("picked");
+  }
+  updatePickedCounter();
+}
+
+function resetChecks() {
+  pickedKeys.clear();
+  document.querySelectorAll("#result tr.item-row").forEach(tr => {
+    tr.classList.remove("picked");
+    const chk = tr.querySelector(".pick-chk");
+    if (chk) chk.checked = false;
+  });
+  updatePickedCounter();
+}
+
+function updatePickedCounter() {
+  const badge = document.getElementById("pickedCounter");
+  if (!badge) return;
+  const count = pickedKeys.size;
+  badge.textContent = `Picked: ${count} / ${totalRowsCount}`;
+  badge.classList.toggle("all-done", totalRowsCount > 0 && count === totalRowsCount);
 }
 
 /* GENERATE */
-
 function generate() {
+  if (!ready) return;
 
-  wrongItemRows = [];
-  errors.innerHTML = "";
-  
-  const lines = input.value.trim().split("\n");
+  groupByType = document.getElementById("groupByTypeChk").checked;
+  mergeDuplicates = document.getElementById("mergeDupesChk").checked;
 
-  requiredRows = [];
-
-  for (const line of lines) {
-
-    const cols = line.trim().split(/\s+/);
-
-    if (cols.length < 2) continue;
-
-    const ean = cols[0];
-    const qty = parseInt(cols[1], 10) || 0;
-
-    requiredRows.push({
-      ean,
-      qty,
-      productName: cleanName(nameIndex[ean] || "—"),
-      scanned: 0
-    });
+  const inputText = document.getElementById("input").value.trim();
+  if (!inputText) {
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("printBtn").style.display = "none";
+    hasGenerated = false;
+    totalRowsCount = 0;
+    return;
   }
 
-  renderTable();
-}
+  const lines = inputText.split(/\r?\n/);
+  let rows = [];
+  let totalQty = 0;
+  let mergedCount = 0;
 
-/* CHECK */
+  if (mergeDuplicates) {
+    const mergedMap = new Map();
+    for (const line of lines) {
+      const cols = line.trim().split(/\s+/);
+      if (cols.length < 2) continue;
+      const ean = cols[0].trim();
+      const qtyNum = parseInt(cols[1].trim(), 10) || 0;
+      totalQty += qtyNum;
 
-function checkSerials() {
-
-  for (const r of requiredRows) {
-    r.scanned = 0;
-  }
-
-  const list = serials.value.trim().split("\n");
-
-  const used = new Set();
-
-  let notFound = [];
-
-  wrongItemRows = [];
-
-  for (const s of list) {
-
-    const serial = s.trim();
-
-    if (!serial || used.has(serial)) continue;
-
-    used.add(serial);
-
-    const product = serialIndex[serial];
-
-    if (!product) {
-      notFound.push(serial);
-      continue;
-    }
-
-    let matched = false;
-
-    for (const r of requiredRows) {
-      if (r.productName === product) {
-        r.scanned++;
-        matched = true;
-        break;
+      if (mergedMap.has(ean)) {
+        mergedMap.get(ean).qtyNum += qtyNum;
+        mergedCount++;
+      } else {
+        const info = lookupProduct(ean);
+        mergedMap.set(ean, {
+          rowKey: ean,
+          ean,
+          qtyNum,
+          ...info
+        });
       }
     }
-if (!matched) {
-
-  const ean = Object.keys(nameIndex).find(
-    key => nameIndex[key] === product
-  ) || "";
-
-  let existing = wrongItemRows.find(
-    x => x.ean === ean
-  );
-
-  if (existing) {
-    existing.count++;
-    existing.serials.push(serial);
+    rows = Array.from(mergedMap.values());
   } else {
-    wrongItemRows.push({
-      ean,
-      product,
-      count: 1,
-      serials: [serial]
+    let idx = 0;
+    for (const line of lines) {
+      const cols = line.trim().split(/\s+/);
+      if (cols.length < 2) continue;
+      const ean = cols[0].trim();
+      const qtyNum = parseInt(cols[1].trim(), 10) || 0;
+      totalQty += qtyNum;
+      const info = lookupProduct(ean);
+      rows.push({
+        rowKey: `${ean}::${idx++}`,
+        ean,
+        qtyNum,
+        ...info
+      });
+    }
+  }
+
+  if (rows.length === 0) {
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("printBtn").style.display = "none";
+    hasGenerated = false;
+    totalRowsCount = 0;
+    return;
+  }
+
+  if (groupByType) {
+    rows.sort((a, b) => {
+      const typeA = (a.type || "").trim();
+      const typeB = (b.type || "").trim();
+      if (!typeA && typeB) return 1;
+      if (typeA && !typeB) return -1;
+      const typeCompare = typeA.localeCompare(typeB);
+      if (typeCompare !== 0) return typeCompare;
+      return a.loc.localeCompare(b.loc);
     });
+  } else {
+    rows.sort((a, b) => a.loc.localeCompare(b.loc));
   }
 
-}
-    
+  // Keep only checkmarks that still exist in the current list
+  const validKeys = new Set(rows.map(r => r.rowKey));
+  pickedKeys = new Set([...pickedKeys].filter(k => validKeys.has(k)));
+  totalRowsCount = rows.length;
+
+  const notFoundCount = rows.filter(r => r.isNotFound).length;
+  const typeIcons = { C: "📸 ", D: "✈️ ", M: "🎤 " };
+
+  // Pre-compute per-group subtotals when grouped
+  const groupStats = {};
+  if (groupByType) {
+    for (const r of rows) {
+      const t = (r.type || "").trim().toUpperCase() || "__UNGROUPED__";
+      if (!groupStats[t]) groupStats[t] = { lines: 0, qty: 0 };
+      groupStats[t].lines += 1;
+      groupStats[t].qty += r.qtyNum;
+    }
   }
 
-  renderTable();
-  renderErrors(notFound);
-}
-
-/* TABLE */
-
-function renderTable() {
-
-  const hideDone = document.getElementById("hideDone").checked;
-
-let totalScanned = 0;
-let totalRequired = 0;
-
-for (const r of requiredRows) {
-  totalScanned += r.scanned;
-  totalRequired += r.qty;
-}
-
-for (const w of wrongItemRows) {
-  totalScanned += w.count;
-}
-  
+  const allDoneClass = totalRowsCount > 0 && pickedKeys.size === totalRowsCount ? " all-done" : "";
   let html = `
-  <table>
-    <tr>
-      <th>EAN</th>
-      <th>Scanned (${totalScanned})</th>
-      <th>Required (${totalRequired})</th>
-      <th>Product Name</th>
-    </tr>
+    <div class="summary-bar">
+      <div class="summary-pills">
+        <span class="pill">${rows.length} ${rows.length === 1 ? "Line" : "Lines"} · ${totalQty} Items</span>
+        <span id="pickedCounter" class="pill pill-progress${allDoneClass}">Picked: ${pickedKeys.size} / ${totalRowsCount}</span>
+        ${notFoundCount > 0 ? `<span class="pill pill-warn">⚠ ${notFoundCount} Not Found</span>` : ""}
+        ${mergedCount > 0 ? `<span class="pill pill-merged">Merged ${mergedCount} duplicate ${mergedCount === 1 ? "line" : "lines"}</span>` : ""}
+      </div>
+      <button type="button" class="reset-checks-btn" onclick="resetChecks()">Reset Checks</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="pick-col" title="Picked">✓</th>
+            <th>EAN</th>
+            <th>Qty</th>
+            <th>Location</th>
+            <th>
+              <div style="display:flex; justify-content:space-between; gap:12px;">
+                <span>Product Name</span>
+                <span>Total ${totalQty} items</span>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
   `;
 
-  for (const r of requiredRows) {
+  let currentGroup = null;
+  for (const r of rows) {
+    const typeKey = (r.type || "").trim().toUpperCase();
+    const icon = groupByType ? (typeIcons[typeKey] || "") : "";
 
-    let cls = "";
+    if (groupByType) {
+      const groupId = typeKey || "__UNGROUPED__";
+      if (groupId !== currentGroup) {
+        currentGroup = groupId;
+        const stats = groupStats[groupId];
+        const groupLabel = typeKey ? `${typeIcons[typeKey] || ""}Type ${escapeHtml(typeKey)}` : "Uncategorized";
+        html += `
+          <tr class="group-header-row">
+            <td colspan="5">
+              <div class="group-header-flex">
+                <span>${groupLabel}</span>
+                <span class="group-subtotal">${stats.lines} ${stats.lines === 1 ? "line" : "lines"} · ${stats.qty} ${stats.qty === 1 ? "item" : "items"}</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+    }
 
-    if (r.scanned === r.qty) cls = "ok";
-    else if (r.scanned > r.qty) cls = "bad";
-    else cls = "warn";
+    const isPicked = pickedKeys.has(r.rowKey);
+    const rowClasses = [
+      "item-row",
+      r.isNotFound ? "not-found-row" : "",
+      isPicked ? "picked" : ""
+    ].filter(Boolean).join(" ");
 
-    if (hideDone && cls === "ok") continue;
+    const qtyClass = r.qtyNum > 1 ? "qty-badge qty-multi" : "qty-badge";
+    const locContent = r.isNotFound
+      ? `<span class="not-found-badge">${escapeHtml(r.loc)}</span>`
+      : `${icon}${escapeHtml(r.loc)}`;
 
     html += `
-      <tr class="${cls}">
-        <td>${r.ean}</td>
-        <td>${r.scanned}</td>
-        <td>${r.qty}</td>
-        <td>${r.productName}</td>
+      <tr class="${rowClasses}" data-key="${escapeHtml(r.rowKey)}" onclick="onRowClick(event, this)">
+        <td class="pick-col">
+          <input type="checkbox" class="pick-chk" ${isPicked ? "checked" : ""} aria-label="Mark ${escapeHtml(r.ean)} as picked">
+        </td>
+        <td class="ean-cell">${escapeHtml(r.ean)}</td>
+        <td class="qty-cell"><span class="${qtyClass}">${r.qtyNum}</span></td>
+        <td class="loc">${locContent}</td>
+        <td class="name">${escapeHtml(r.productName)}</td>
       </tr>
     `;
   }
 
-for (const w of wrongItemRows) {
+  html += "</tbody></table></div>";
 
-  html += `
-    <tr class="bad">
-      <td>${w.ean}</td>
-      <td>${w.count}</td>
-      <td>0</td>
-      <td>${w.product}</td>
-    </tr>
-  `;
+  document.getElementById("result").innerHTML = html;
+  document.getElementById("printBtn").style.display = "block";
+  hasGenerated = true;
 }
-  
-  html += "</table>";
-
-  result.innerHTML = html;
-}
-
-/* ERRORS */
-
-function renderErrors(notFound) {
-
-  let html = "";
-
-  if (notFound.length) {
-    html += "<h3>❌ Not Found in Inventory Serial Numbers file</h3>";
-    html += notFound.map(x => `<div class="errorItem">${x}</div>`).join("");
-  }
-
-  errors.innerHTML = html;
-}
-
 </script>
-
 </body>
 </html>
