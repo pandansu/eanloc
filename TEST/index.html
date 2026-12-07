@@ -282,25 +282,6 @@
     color: #b91c1c;
     font-weight: bold;
   }
-  /* GROUP SECTION HEADER */
-  tr.group-header-row td {
-    background: #e9f2fc;
-    color: #1e3a5f;
-    font-weight: bold;
-    padding: 7px 10px;
-    border-top: 2px solid #93c5fd;
-  }
-  .group-header-flex {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-  .group-subtotal {
-    font-size: 12px;
-    font-weight: normal;
-    color: #334e68;
-  }
   /* PICKED CHECKLIST STATE */
   tr.item-row.picked {
     background: #f0fdf4;
@@ -701,17 +682,6 @@ function generate() {
   const notFoundCount = rows.filter(r => r.isNotFound).length;
   const typeIcons = { C: "📸 ", D: "✈️ ", M: "🎤 " };
 
-  // Pre-compute per-group subtotals when grouped
-  const groupStats = {};
-  if (groupByType) {
-    for (const r of rows) {
-      const t = (r.type || "").trim().toUpperCase() || "__UNGROUPED__";
-      if (!groupStats[t]) groupStats[t] = { lines: 0, qty: 0 };
-      groupStats[t].lines += 1;
-      groupStats[t].qty += r.qtyNum;
-    }
-  }
-
   const allDoneClass = totalRowsCount > 0 && pickedKeys.size === totalRowsCount ? " all-done" : "";
   let html = `
     <div class="summary-bar">
@@ -742,30 +712,9 @@ function generate() {
         <tbody>
   `;
 
-  let currentGroup = null;
   for (const r of rows) {
     const typeKey = (r.type || "").trim().toUpperCase();
     const icon = groupByType ? (typeIcons[typeKey] || "") : "";
-
-    if (groupByType) {
-      const groupId = typeKey || "__UNGROUPED__";
-      if (groupId !== currentGroup) {
-        currentGroup = groupId;
-        const stats = groupStats[groupId];
-        const groupLabel = typeKey ? `${typeIcons[typeKey] || ""}Type ${escapeHtml(typeKey)}` : "Uncategorized";
-        html += `
-          <tr class="group-header-row">
-            <td colspan="5">
-              <div class="group-header-flex">
-                <span>${groupLabel}</span>
-                <span class="group-subtotal">${stats.lines} ${stats.lines === 1 ? "line" : "lines"} · ${stats.qty} ${stats.qty === 1 ? "item" : "items"}</span>
-              </div>
-            </td>
-          </tr>
-        `;
-      }
-    }
-
     const isPicked = pickedKeys.has(r.rowKey);
     const rowClasses = [
       "item-row",
