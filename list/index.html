@@ -314,6 +314,9 @@ dropZone.addEventListener('drop', (e) => {
 
 function toggleGrouping() {  
   groupByType = document.getElementById("groupByTypeChk").checked;
+  if (document.querySelector("#result table") && document.getElementById("input").value.trim()) {
+    generate();
+  }
 }
 
 /* GENERATE */
