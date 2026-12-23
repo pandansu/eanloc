@@ -575,7 +575,8 @@
             sheetSelect.add(new Option(name, name));
         });
 
-        sheetSelect.selectedIndex = sheetNames.length > 1 ? 1 : 0;
+        // sheetSelect.selectedIndex = sheetNames.length > 1 ? 1 : 0;
+        sheetSelect.selectedIndex = 0;
     }
 
     function loadSelectedSheet() {
